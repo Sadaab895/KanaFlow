@@ -1,0 +1,421 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanaFlow Final — Offline Japanese Beginner App</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --card2: #1c222b;
+      --border: #262c36;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --em: #10b981;
+      --em-bg: rgba(16,185,129,0.14);
+      --am: #f59e0b;
+      --am-bg: rgba(245,158,11,0.14);
+      --rd: #ef4444;
+      --rd-bg: rgba(239,68,68,0.14);
+      --sk: #38bdf8;
+      --sk-bg: rgba(56,189,248,0.14);
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --jp: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg); color: var(--text); font-family: var(--sans);
+      font-size: 14px; line-height: 1.5; min-height: 100vh;
+      -webkit-tap-highlight-color: transparent; overflow-x: hidden;
+    }
+    button, input, textarea { font-family: inherit; color: inherit; font-size: 14px; }
+    button { cursor: pointer; border: none; background: none; }
+    .jp { font-family: var(--jp); }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .sm { font-size: 13px; }
+    .bold { font-weight: 700; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(13,17,23,0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .h-in {
+      max-width: 720px; margin: 0 auto; padding: 10px 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--em), var(--sk));
+      color: #0d1117; font-weight: 800; font-size: 18px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .h-ctrls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cbtn {
+      min-height: 36px; padding: 5px 10px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .cbtn.on { border-color: var(--em); color: var(--em); background: var(--em-bg); }
+    .cbtn.warn { border-color: var(--am); color: var(--am); background: var(--am-bg); }
+
+    /* Main & Cards */
+    main { max-width: 720px; margin: 0 auto; padding: 14px 12px 92px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      background: var(--em-bg); color: var(--em); border: 1px solid rgba(16,185,129,0.3);
+    }
+    .pill.am { background: var(--am-bg); color: var(--am); border-color: rgba(245,158,11,0.35); }
+    .pill.rd { background: var(--rd-bg); color: var(--rd); border-color: rgba(239,68,68,0.35); }
+    .pill.sk { background: var(--sk-bg); color: var(--sk); border-color: rgba(56,189,248,0.35); }
+
+    /* Buttons */
+    .btn {
+      min-height: 42px; padding: 8px 14px; border-radius: 12px;
+      font-size: 14px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-em { background: var(--em); color: #0d1117; }
+    .btn-am { background: var(--am); color: #0d1117; }
+    .btn-rd { background: var(--rd); color: #fff; }
+    .btn-sec { background: var(--card2); border: 1px solid var(--border); color: var(--text); }
+    .btn-out { background: var(--em-bg); border: 1px solid rgba(16,185,129,0.4); color: var(--em); }
+    .btn-sm { min-height: 36px; padding: 6px 11px; font-size: 13px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+
+    /* Tabs & Chips */
+    .seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: var(--card); border: 1px solid var(--border); padding: 4px; border-radius: 12px;
+    }
+    .seg button { min-height: 38px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .seg button.on { background: var(--em); color: #0d1117; font-weight: 700; }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      min-height: 36px; padding: 6px 12px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; flex-shrink: 0;
+    }
+    .chip.on { background: var(--em); color: #0d1117; border-color: var(--em); font-weight: 700; }
+
+    /* Progress Bar */
+    .pbar { width: 100%; height: 9px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+    .pfill { height: 100%; background: linear-gradient(90deg, var(--em), var(--sk)); transition: width 0.25s; }
+
+    /* Kana Grid */
+    .kgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+    .ktile {
+      position: relative; min-height: 74px; padding: 6px 4px; border-radius: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .ktile.mastered { border-color: rgba(16,185,129,0.55); }
+    .ktile.weak { border-color: rgba(239,68,68,0.65); }
+    .kempty { min-height: 74px; border-radius: 12px; border: 1px dashed rgba(139,148,158,0.2); }
+    .dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #484f58; }
+    .dot.weak { background: var(--rd); }
+    .dot.learning { background: var(--am); }
+    .dot.mastered { background: var(--em); }
+    .kchar { font-size: 25px; font-weight: 700; line-height: 1.1; }
+    .khi { font-size: 13px; color: var(--em); font-weight: 600; line-height: 1.1; }
+    .kro { font-size: 13px; color: var(--muted); font-family: monospace; line-height: 1.1; }
+
+    /* Write Pad */
+    .pad-box {
+      position: relative; width: 100%; max-width: 300px; aspect-ratio: 1/1;
+      margin: 0 auto; border-radius: 16px; background: #0a0e13;
+      border: 1px solid var(--border); overflow: hidden; touch-action: none; user-select: none;
+    }
+    .pad-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(to right, transparent 49.5%, rgba(139,148,158,0.16) 49.5%, rgba(139,148,158,0.16) 50.5%, transparent 50.5%),
+        linear-gradient(to bottom, transparent 49.5%, rgba(139,148,158,0.16) 49.5%, rgba(139,148,158,0.16) 50.5%, transparent 50.5%);
+    }
+    .pad-svg, .pad-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .pad-svg { pointer-events: none; }
+    .pad-cv { cursor: crosshair; touch-action: none; }
+    .pad-status {
+      text-align: center; min-height: 26px; font-size: 13px; font-weight: 700; color: var(--am);
+    }
+
+    /* Drill */
+    .d-prompt { min-height: 84px; display: flex; align-items: center; justify-content: center; font-size: 62px; font-weight: 800; line-height: 1.1; }
+    .d-prompt.sm-p { font-size: 32px; }
+    .mcq { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .opt {
+      min-height: 66px; padding: 10px; border-radius: 12px;
+      background: var(--bg); border: 2px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .opt.ok { background: var(--em-bg); border-color: var(--em); }
+    .opt.bad { background: var(--rd-bg); border-color: var(--rd); }
+    .tinput {
+      width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px;
+      background: var(--bg); border: 2px solid var(--border); font-size: 18px;
+      font-weight: 700; text-align: center; outline: none;
+    }
+    .tinput:focus { border-color: var(--em); }
+    .fb { padding: 12px; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .fb.ok { background: var(--em-bg); border-color: rgba(16,185,129,0.45); }
+    .fb.bad { background: var(--rd-bg); border-color: rgba(239,68,68,0.45); }
+
+    /* Words */
+    .syl {
+      min-height: 42px; min-width: 42px; padding: 6px 11px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border); font-size: 19px; font-weight: 700;
+    }
+    .syl:active { border-color: var(--sk); color: var(--sk); }
+
+    /* Bottom Nav */
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: rgba(13,17,23,0.96); backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+    }
+    .nav-in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px; }
+    .nbtn {
+      min-height: 48px; border-radius: 10px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: 13px; font-weight: 600;
+    }
+    .nbtn.on { background: var(--em-bg); color: var(--em); font-weight: 700; }
+
+    /* Modals & Toast */
+    .mbk {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.78);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    @media (min-width: 600px) { .mbk { align-items: center; padding: 16px; } }
+    .msheet {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    @media (min-width: 600px) { .msheet { border-radius: 20px; } }
+    textarea.jbox {
+      width: 100%; min-height: 88px; padding: 10px; border-radius: 10px;
+      background: var(--bg); border: 1px solid var(--border); font-family: monospace; font-size: 13px;
+    }
+    .toast {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: var(--card2); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="h-in">
+      <div class="brand">
+        <div class="logo jp">あ</div>
+        <div>
+          <div class="bold" style="font-size:15px;">KanaFlow Final</div>
+          <div class="wrap" style="gap:6px;">
+            <span id="hStreak" class="pill am">🔥 1d</span>
+            <button id="hAudioWarn" class="pill am hidden" onclick="openModal('audioModal')">⚠ Audio</button>
+          </div>
+        </div>
+      </div>
+      <div class="h-ctrls">
+        <button id="btnAbc" class="cbtn on" onclick="toggleAbc()">Abc ON</button>
+        <button id="btnSpd" class="cbtn" onclick="toggleSpeed()">1.0x</button>
+        <button class="cbtn" onclick="openBackup()">💾</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast"></div>
+
+  <main>
+    <!-- TAB 1: PATH -->
+    <section id="t-path" class="stack">
+      <div id="weakBanner" class="card hidden" style="border-color:rgba(239,68,68,0.5); background:rgba(239,68,68,0.08);">
+        <div class="row">
+          <div style="min-width:0;">
+            <div class="bold" style="color:var(--rd);">⚠ Weak Spots (<span id="weakCnt">0</span>)</div>
+            <div id="weakChars" class="jp sm" style="margin-top:3px;"></div>
+          </div>
+          <button class="btn btn-rd btn-sm" onclick="launchFixWeak()">Fix Weak</button>
+        </div>
+      </div>
+
+      <div class="card stack" style="gap:10px;">
+        <div class="row">
+          <div>
+            <div class="bold" style="font-size:16px;">10-Day Guided Path</div>
+            <div class="sm muted">IST Midnight Streak • True SRS (1/3/7/14/30d)</div>
+          </div>
+          <span id="pDuePill" class="pill sk">0 Due</span>
+        </div>
+        <div class="pbar"><div id="pBarFill" class="pfill" style="width:0%"></div></div>
+        <div class="row">
+          <span id="pDaysTxt" class="sm muted">0 / 10 Days Done</span>
+          <button class="btn btn-out btn-sm" onclick="launchDueDrill()">Review Due ⚡</button>
+        </div>
+      </div>
+
+      <div id="pathList" class="stack"></div>
+    </section>
+
+    <!-- TAB 2: LEARN -->
+    <section id="t-learn" class="stack hidden">
+      <div class="seg">
+        <button id="ls-h" class="on" onclick="setLearnSub('h')">Hiragana (46)</button>
+        <button id="ls-k" onclick="setLearnSub('k')">Katakana (46)</button>
+        <button id="ls-r" onclick="setLearnSub('r')">Dakuten & Rules</button>
+      </div>
+      <div id="learnGrid" class="stack"></div>
+      <div id="learnRules" class="stack hidden"></div>
+    </section>
+
+    <!-- TAB 3: WRITE -->
+    <section id="t-write" class="stack hidden">
+      <div class="card stack" style="gap:10px;">
+        <div class="row">
+          <div class="wrap">
+            <button id="ws-h" class="chip on" onclick="setWriteScript('h')">Hiragana</button>
+            <button id="ws-k" class="chip" onclick="setWriteScript('k')">Katakana</button>
+          </div>
+          <span class="pill sk">Visual Stroke Flow Guide</span>
+        </div>
+
+        <div id="wStrip" class="chips"></div>
+
+        <div class="row" style="background:var(--bg); padding:10px 12px; border-radius:12px; border:1px solid var(--border);">
+          <div class="wrap" style="gap:12px;">
+            <span id="wHero" class="jp bold" style="font-size:36px; line-height:1;">あ</span>
+            <div>
+              <div id="wSound" class="bold" style="color:var(--em); font-size:15px;">अ (a)</div>
+              <div id="wTip" class="sm muted"></div>
+            </div>
+          </div>
+          <button class="btn btn-sec btn-sm" onclick="speak(wChar.c)">🔊</button>
+        </div>
+
+        <div id="wStatus" class="pad-status">Tap ▶ Play Animation ya trace karein</div>
+
+        <div class="pad-box" id="padBox">
+          <div class="pad-grid"></div>
+          <svg id="wSvg" class="pad-svg" viewBox="0 0 100 100"></svg>
+          <canvas id="wCv" class="pad-cv"></canvas>
+        </div>
+
+        <div class="wrap" style="justify-content:center;">
+          <button class="btn btn-am" onclick="playStrokeAnim()">▶ Play Animation</button>
+          <button id="btnStepMode" class="btn btn-sec" onclick="toggleStepMode()">Step Mode: OFF</button>
+          <button class="btn btn-sec" onclick="clearCanvas()">Clear</button>
+        </div>
+
+        <div id="stepBar" class="row hidden" style="background:var(--am-bg); border:1px solid rgba(245,158,11,0.4); padding:8px 12px; border-radius:10px;">
+          <button class="btn btn-sec btn-sm" onclick="stepStroke(-1)">← Prev</button>
+          <span id="stepTxt" class="bold sm" style="color:var(--am);">Stroke 1 / 3</span>
+          <button class="btn btn-am btn-sm" onclick="stepStroke(1)">Next →</button>
+        </div>
+
+        <div class="sm muted" style="text-align:center;">
+          Direction guide (numbers = start point, arrows = flow). Har number par pen uthayein.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DRILL -->
+    <section id="t-drill" class="stack hidden">
+      <div class="seg">
+        <button id="dm-mcq" class="on" onclick="setDrillMode('mcq')">🎯 MCQ (Read)</button>
+        <button id="dm-type" onclick="setDrillMode('type')">⌨️ Type Recall</button>
+        <button id="dm-audio" onclick="setDrillMode('audio')">🎧 Audio Quiz</button>
+      </div>
+
+      <div id="poolChips" class="chips">
+        <button id="dp-due" class="chip on" onclick="setDrillPool('due')">SRS Due</button>
+        <button id="dp-weak" class="chip" onclick="setDrillPool('weak')">Fix Weak</button>
+        <button id="dp-h" class="chip" onclick="setDrillPool('h')">Hiragana Basic</button>
+        <button id="dp-k" class="chip" onclick="setDrillPool('k')">Katakana Basic</button>
+        <button id="dp-hd" class="chip" onclick="setDrillPool('hd')">Hira Dakuten+Combos</button>
+        <button id="dp-kd" class="chip" onclick="setDrillPool('kd')">Kata Dakuten+Combos</button>
+        <button id="dp-traps" class="chip" onclick="setDrillPool('traps')">Look-Alike Traps</button>
+      </div>
+
+      <div id="dArena" class="card stack">
+        <div class="row">
+          <span id="dTag" class="pill sk">MCQ • SRS Due</span>
+          <div class="wrap">
+            <span id="dStreak" class="pill am">🔥 0</span>
+            <span id="dCount" class="sm muted" style="font-family:monospace;">1/10</span>
+          </div>
+        </div>
+
+        <div style="text-align:center;">
+          <div id="dPrompt" class="d-prompt jp">あ</div>
+          <div id="dSub" class="sm muted">Sahi sound chunein</div>
+          <button id="dListenBtn" class="btn btn-sec btn-sm" style="margin-top:8px;" onclick="replayDrillAudio()">🔊 Listen</button>
+        </div>
+
+        <div id="dMcq" class="mcq"></div>
+
+        <form id="dTypeForm" class="stack hidden" style="gap:8px;" onsubmit="submitType(event)">
+          <input id="dInput" class="tinput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type romaji (e.g. ka, shi, tsu)..." />
+          <button type="submit" class="btn btn-em btn-full">Submit</button>
+        </form>
+
+        <div id="dFb" class="fb hidden">
+          <div class="row">
+            <div>
+              <div id="fbHead" class="bold"></div>
+              <div id="fbSub" class="sm"></div>
+            </div>
+            <button class="btn btn-em btn-sm" onclick="nextQ()">Next →</button>
+          </div>
+          <div id="fbNote" class="sm hidden" style="color:var(--am); background:var(--am-bg); padding:7px 10px; border-radius:8px;"></div>
+        </div>
+      </div>
+
+      <div id="dSummary" class="card stack hidden" style="text-align:center; padding:22px;">
+        <div style="font-size:34px;">🎯</div>
+        <div class="bold" style="font-size:17px;">Drill Complete!</div>
+        <div id="dSumTxt" class="muted"></div>
+        <div class="wrap" style="justify-content:center;">
+          <button class="btn btn-em" onclick="startDrill()">New Round ↻</button>
+          <button class="btn btn-sec" onclick="switchTab('path')">Back to Path</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WORDS -->
+    <section id="t-words" class="stack hidden">
+      <div class="chips">
+        <button id="wc-tech" class="chip on" onclick="setWordCat('tech')">📱 Tech & Shop (8)</button>
+        <button id="wc-daily" class="chip" onclick="setWordCat('daily')">🇯🇵 Daily Hiragana (8)</button>
+        <button id="wc-combo" class="chip" onclick="setWordCat('combo')">⚡ Dakuten & Combos (8)</button>
+      </div>
+      <div class="sm muted">Kisi bhi syllable box par tap karein audio, Hindi sound aur rule dekhne ke liye.</div>
+      <div id="wordsList" class="stack"></div>
+    </section>
+  </main>
+
+  <!-- CHAR DETAIL MODAL -->
+  <div id="charModal" class="mbk hidden" onclick="closeModal('charModal')">
+    <div class="msheet" onclick="event.stopPropagation()">
+      <div class="row">
+        <span id="cmTag" class="pill sk">Row</span>
+        <button class="cbtn" onclick="closeModal('charModal')">✕</button>
+      </div>
+      <div class="row" style="background:var(--bg); padding:12px; bord
